@@ -15,7 +15,7 @@ Works in Termux, Linux and macOS. Needs only bash.
 ## Quick look
 
 ```
-curl ryhanc.wtf
+curl -L ryhanc.wtf
 torsocks curl http://ryhancl44icnnanghu5rj5jzejavnfj5vidifjvgslvs2ru3r6hk57id.onion/banner
 ```
 
