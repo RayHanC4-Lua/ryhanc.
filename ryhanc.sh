@@ -96,6 +96,24 @@ tor() {
   echo "  ${W}torsocks curl http://${ONION}/banner${R}"
 }
 
+sitecheck() {
+  head2 "SITE CHECK"
+  echo "${G}  Passive security check for a public website.${R}"
+  echo
+  read -r -p "  ${W}domain:${R} " d
+  d="${d#http://}"; d="${d#https://}"; d="${d%%/*}"
+  if [[ ! "$d" =~ ^[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]]; then
+    echo "${G}  That does not look like a domain.${R}"
+    return
+  fi
+  if command -v curl >/dev/null 2>&1; then
+    curl -sL "https://ryhanc.wtf/scan/$d"
+  else
+    echo "${G}  Install curl, or run:${R}"
+    echo "  ${W}curl -L ryhanc.wtf/scan/$d${R}"
+  fi
+}
+
 openurl() {
   if command -v termux-open-url >/dev/null 2>&1; then termux-open-url "$1"
   elif command -v xdg-open >/dev/null 2>&1; then xdg-open "$1" >/dev/null 2>&1
@@ -115,7 +133,8 @@ menu() {
   echo "  ${L}2${R}  Contact"
   echo "  ${L}3${R}  Services"
   echo "  ${L}4${R}  Onion address"
-  echo "  ${L}5${R}  Open ryhanc.wtf"
+  echo "  ${L}5${R}  Site security check"
+  echo "  ${L}6${R}  Open ryhanc.wtf"
   echo "  ${L}0${R}  Exit"
   echo
 }
@@ -140,8 +159,9 @@ while true; do
     2) contact; pause ;;
     3) services; pause ;;
     4) tor; pause ;;
-    5) openurl "$SITE"; pause ;;
+    5) sitecheck; pause ;;
+    6) openurl "$SITE"; pause ;;
     0|q|Q|exit) echo "${G}  Thanks for stopping by.${R}"; echo; break ;;
-    *) echo "${G}  Pick 0 to 5.${R}"; sleep 1 ;;
+    *) echo "${G}  Pick 0 to 6.${R}"; sleep 1 ;;
   esac
 done
