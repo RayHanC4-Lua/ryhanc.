@@ -114,6 +114,50 @@ sitecheck() {
   fi
 }
 
+tool() {
+  if ! command -v curl >/dev/null 2>&1; then
+    echo "${G}  Install curl first: pkg install curl${R}"
+    return
+  fi
+  if [ $# -ge 2 ]; then
+    printf '%s' "$2" | curl -sL -H "Content-Type: text/plain" --data-binary @- "https://ryhanc.wtf/$1"
+  else
+    curl -sL "https://ryhanc.wtf/$1"
+  fi
+}
+
+asktext() {
+  read -r -p "  ${W}$1:${R} " t
+  [ -n "$t" ]
+}
+
+tools() {
+  head2 "DEV TOOLS"
+  echo "  ${L}a${R}  QR code from text"
+  echo "  ${L}b${R}  My public IP"
+  echo "  ${L}c${R}  Random password"
+  echo "  ${L}d${R}  Status of RyHanC sites"
+  echo "  ${L}e${R}  Hash text (md5, sha1, sha256, sha512)"
+  echo "  ${L}f${R}  Base64 encode"
+  echo "  ${L}g${R}  Base64 decode"
+  echo "  ${L}h${R}  Decode a JWT"
+  echo
+  read -r -p "  ${W}tool:${R} " k
+  echo
+  case "$k" in
+    a|A) asktext "text" && tool qr "$t" ;;
+    b|B) tool ip ;;
+    c|C) read -r -p "  ${W}length (8-128, Enter for 20):${R} " n
+         if [[ "$n" =~ ^[0-9]+$ ]]; then tool "pass/$n"; else tool pass; fi ;;
+    d|D) tool status ;;
+    e|E) asktext "text" && tool hash "$t" ;;
+    f|F) asktext "text" && tool base64/encode "$t" ;;
+    g|G) asktext "base64" && tool base64/decode "$t" ;;
+    h|H) asktext "token" && tool jwt "$t" ;;
+    *) echo "${G}  Pick a to h.${R}" ;;
+  esac
+}
+
 openurl() {
   if command -v termux-open-url >/dev/null 2>&1; then termux-open-url "$1"
   elif command -v xdg-open >/dev/null 2>&1; then xdg-open "$1" >/dev/null 2>&1
@@ -134,7 +178,8 @@ menu() {
   echo "  ${L}3${R}  Services"
   echo "  ${L}4${R}  Onion address"
   echo "  ${L}5${R}  Site security check"
-  echo "  ${L}6${R}  Open ryhanc.wtf"
+  echo "  ${L}6${R}  Dev tools"
+  echo "  ${L}7${R}  Open ryhanc.wtf"
   echo "  ${L}0${R}  Exit"
   echo
 }
@@ -160,8 +205,9 @@ while true; do
     3) services; pause ;;
     4) tor; pause ;;
     5) sitecheck; pause ;;
-    6) openurl "$SITE"; pause ;;
+    6) tools; pause ;;
+    7) openurl "$SITE"; pause ;;
     0|q|Q|exit) echo "${G}  Thanks for stopping by.${R}"; echo; break ;;
-    *) echo "${G}  Pick 0 to 6.${R}"; sleep 1 ;;
+    *) echo "${G}  Pick 0 to 7.${R}"; sleep 1 ;;
   esac
 done
